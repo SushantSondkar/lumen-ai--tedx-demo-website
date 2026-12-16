@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lumen — AI Writing Assistant</title>
+  <meta name="description" content="Lumen turns rough notes into clear emails, summaries, and study material without sounding robotic.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+   Lumen — Clean Neo-Brutalist Theme (Light Paper & Midnight Press Dark)
+   ========================================================================== */
+
+:root {
+  --bg: #fffdf5;
+  --bg-tinted: #f7f1df;
+  --surface: #ffffff;
+  --surface-alt: #fff7d1;
+  --ink: #111111;
+  --muted: #4b4b46;
+  --border: #111111;
+  --shadow: #111111;
+  --dot: rgba(17, 17, 17, 0.11);
+
+  --yellow: #ffe500;
+  --coral: #ff5d38;
+  --mint: #8ce99a;
+  --lilac: #d3c4ff;
+
+  --border-w: 3px;
+  --radius: 10px;
+  --shadow-lg: 6px 6px 0 var(--shadow);
+  --shadow-sm: 3px 3px 0 var(--shadow);
+  --font-display: "Space Grotesk", "Arial Black", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #131316;
+  --bg-tinted: #1a1a21;
+  --surface: #202028;
+  --surface-alt: #292933;
+  --ink: #faf6eb;
+  --muted: #c2bdb0;
+  --border: #faf6eb;
+  --shadow: #ffe500;
+  --dot: rgba(250, 246, 235, 0.08);
+  color-scheme: dark;
+}
+
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.45em; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.3rem); }
+h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.section { padding: 76px 0; }
+.section-tinted { background: var(--bg-tinted); border-top: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); }
+.section-head { text-align: center; max-width: 580px; margin: 0 auto 38px; }
+.section-sub { color: var(--muted); font-size: 1.05rem; margin: 0; }
+
+/* Neo-Brutalist Primitives */
+.nb-card {
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+.sticker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #111111;
+  background: var(--yellow);
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  padding: 5px 11px;
+  box-shadow: 3px 3px 0 #111111;
+  margin-bottom: 14px;
+  transform: rotate(-1.2deg);
+}
+
+.sticker-mint { background: var(--mint); }
+.sticker-coral { background: var(--coral); color: #ffffff; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .tag { border-color: var(--border); }
+.tag-mint { background: var(--mint); color: #111111; border-color: #111111 !important; }
+.mono-note { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+
+/* Tactile Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 13px 22px;
+  border: var(--border-w) solid var(--border);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--shadow); }
+.btn-primary { background: var(--coral); color: #ffffff; border-color: #111111; }
+.btn-secondary { background: var(--yellow); color: #111111; border-color: #111111; }
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .btn-secondary { border-color: var(--border); }
+.btn-ghost { background: var(--surface); color: var(--ink); }
+.btn-xs { padding: 6px 11px; font-size: 0.82rem; box-shadow: 2px 2px 0 var(--shadow); }
+.btn-full { width: 100%; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-weight: 800;
+  font-size: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border-w) solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+/* Navigation */
+.site-nav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: var(--border-w) solid var(--border); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
+.logo b { color: var(--coral); }
+.logo-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--yellow);
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.nav-links { display: flex; gap: 22px; font-weight: 700; font-size: 0.95rem; }
+.nav-links a { padding: 4px 6px; border-radius: 4px; }
+.nav-links a:hover { background: var(--yellow); color: #111111; }
+.nav-actions { display: flex; gap: 8px; }
+.mobile-only { display: none; }
+
+.mobile-nav {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  z-index: 29;
+  background: var(--surface);
+  border-bottom: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow-lg);
+  padding: 16px 0 20px;
+}
+.mobile-nav-inner { display: flex; flex-direction: column; gap: 10px; }
+.mobile-nav-inner a { padding: 9px 12px; font-weight: 700; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); }
+
+/* Hero */
+.hero { text-align: center; padding-top: 62px; }
+.highlight {
+  display: inline-block;
+  padding: 0 12px 4px;
+  background: var(--yellow);
+  color: #111111;
+  border: var(--border-w) solid #111111;
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 #111111;
+  transform: rotate(-1deg);
+}
+:root[data-theme="dark"] .highlight { box-shadow: 4px 4px 0 var(--coral); }
+.hero-sub { max-width: 580px; margin: 16px auto 26px; color: var(--muted); font-size: 1.08rem; }
+.cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 42px; }
+
+.hero-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+.demo-pane { padding: 20px; min-height: 170px; display: flex; flex-direction: column; }
+.demo-pane-output { background: var(--surface-alt); }
+.pane-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.type-area { font-size: 0.98rem; line-height: 1.55; }
+.type-area.is-typing::after { content: "▌"; color: var(--coral); margin-left: 2px; animation: blink 0.85s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Interactive Chat Demo */
+.chat-box { max-width: 740px; margin: 0 auto; padding: 22px; }
+.prompt-row { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 2.5px dashed var(--border); }
+.prompt-row button {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2.5px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--shadow);
+  cursor: pointer;
+}
+.prompt-row button.is-active { background: var(--yellow); color: #111111; border-color: #111111; }
+
+.chat-log { min-height: 195px; display: flex; flex-direction: column; gap: 12px; }
+.chat-hint { margin: auto 0; text-align: center; }
+.chat-bubble {
+  max-width: 86%;
+  padding: 12px 16px;
+  border: 2.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.96rem;
+}
+.chat-bubble.is-user { align-self: flex-end; background: var(--coral); color: #ffffff; border-color: #111111; }
+:root[data-theme="dark"] .chat-bubble.is-user { border-color: var(--border); }
+.chat-bubble.is-assistant { align-self: flex-start; background: var(--surface-alt); }
+.chat-footer { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--border); }
+
+.typing-dots { display: inline-flex; gap: 5px; padding: 4px 2px; }
+.typing-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: dotBounce 0.9s infinite ease-in-out; }
+.typing-dots span:nth-child(2) { animation-delay: 0.14s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.28s; }
+@keyframes dotBounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-5px); opacity: 1; } }
+
+/* Grids, Features & Steps */
+.grid { display: grid; gap: 18px; }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+.feature-card { padding: 22px; color: #111111; border-color: #111111; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+:root[data-theme="dark"] .feature-card { border-color: var(--border); }
+.feature-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--shadow); }
+.feature-card p { margin: 0; color: #252525; }
+.bg-yellow { background: #fff07a; }
+.bg-coral { background: #ffd1c7; }
+.bg-mint { background: #c5f7ce; }
+.bg-lilac { background: #e3dbff; }
+
+.feature-icon { display: inline-block; font-size: 1.9rem; margin-bottom: 10px; }
+.feature-card:hover .feature-icon { animation: wiggle 0.55s ease; }
+@keyframes wiggle { 25% { transform: rotate(-12deg) scale(1.15); } 65% { transform: rotate(10deg) scale(1.15); } }
+
+.step-card { padding: 22px; }
+.step-card p { margin: 0; color: var(--muted); }
+.step-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  background: var(--yellow);
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+/* Pricing */
+.billing-row { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 34px; font-weight: 700; }
+.nb-switch { position: relative; width: 60px; height: 32px; background: var(--surface); border: var(--border-w) solid var(--border); border-radius: 999px; box-shadow: var(--shadow-sm); cursor: pointer; padding: 0; }
+.nb-switch::after { content: ""; position: absolute; top: 3px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--coral); border: 2px solid #111111; transition: left 0.18s ease; }
+.nb-switch.is-yearly::after { left: 30px; background: var(--mint); }
+
+.plan-card { position: relative; padding: 26px 22px; display: flex; flex-direction: column; }
+.plan-popular { background: var(--surface-alt); }
+.popular-tag {
+  position: absolute;
+  top: -13px;
+  right: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  background: var(--yellow);
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #111111;
+}
+.price { font-family: var(--font-display); font-size: 2.7rem; font-weight: 700; margin: 8px 0 16px; }
+.price small { font-family: var(--font-mono); font-size: 0.95rem; color: var(--muted); font-weight: 500; }
+.plan-card ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+.plan-card li { padding: 5px 0; color: var(--muted); }
+.plan-card li::before { content: "✓ "; font-weight: 800; color: var(--coral); }
+
+/* Testimonials */
+.quote-card { max-width: 680px; margin: 0 auto; padding: 28px; text-align: center; }
+.quote-card blockquote { margin: 0 0 14px; font-size: 1.2rem; font-weight: 600; transition: opacity 0.25s ease; }
+.quote-author { color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 18px; }
+.quote-nav { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.quote-dots { display: flex; gap: 8px; }
+.quote-dots button { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg); padding: 0; cursor: pointer; }
+.quote-dots button.is-active { background: var(--coral); }
+
+/* FAQ */
+.faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.faq-item { padding: 16px 20px; box-shadow: var(--shadow-sm); }
+.faq-item summary { list-style: none; cursor: pointer; font-family: var(--font-display); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; display: inline-grid; place-items: center; width: 26px; height: 26px; background: var(--yellow); color: #111111; border: 2px solid #111111; border-radius: 4px; font-family: var(--font-mono); }
+.faq-item[open] summary::after { content: "−"; background: var(--mint); }
+.faq-item p { margin: 12px 0 0; color: var(--muted); }
+
+/* Footer */
+.site-footer { padding: 60px 0 36px; border-top: var(--border-w) solid var(--border); background: var(--bg-tinted); text-align: center; }
+.signup-card { max-width: 640px; margin: 0 auto 24px; padding: 30px 24px; }
+.signup-form { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 12px; }
+.signup-form input {
+  flex: 1 1 230px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.signup-status { min-height: 1.5em; margin: 0; font-weight: 700; }
+.signup-status.is-ok { color: #147a38; }
+:root[data-theme="dark"] .signup-status.is-ok { color: var(--mint); }
+.signup-status.is-err { color: var(--coral); }
+.copyright { color: var(--muted); font-size: 0.88rem; margin: 0; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .nav-links { display: none; }
+  .mobile-only { display: inline-grid; }
+  .hero-demo { grid-template-columns: 1fr; }
+  .section { padding: 56px 0; }
+}
+
+@media (max-width: 560px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+  </style>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <nav class="site-nav" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark" aria-hidden="true">L</span>
+        <span>Lum<b>en</b></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#demo">Demo</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Toggle theme">☾</button>
+        <button class="icon-btn mobile-only" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <div class="container mobile-nav-inner">
+      <a href="#demo">Demo</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <header class="hero section" id="top">
+      <div class="container">
+        <span class="sticker">CLEAR WRITING, STILL YOUR VOICE</span>
+        <h1>Rough notes in.<br><span class="highlight">Clear writing</span> out.</h1>
+        <p class="hero-sub">
+          Lumen turns messy thoughts, quick voice notes, and rushed drafts into polished emails, summaries, and study sheets &mdash; without sounding like a robot.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#demo">Try the demo &rarr;</a>
+          <a class="btn btn-secondary" href="#pricing">See pricing</a>
+        </div>
+
+        <!-- Live Typing Comparison -->
+        <div class="hero-demo" aria-label="Live before and after writing example">
+          <div class="nb-card demo-pane">
+            <div class="pane-head">
+              <span class="tag">YOUR NOTES</span>
+              <span class="mono-note" id="heroNoteTag">Team Slack</span>
+            </div>
+            <div class="type-area is-typing" id="heroRaw"></div>
+          </div>
+
+          <div class="nb-card demo-pane demo-pane-output">
+            <div class="pane-head">
+              <span class="tag tag-mint">LUMEN</span>
+              <button class="btn btn-xs btn-ghost" id="heroNextBtn" type="button">Next example ↻</button>
+            </div>
+            <div class="type-area" id="heroClean"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Chat Demo -->
+    <section class="section section-tinted" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker sticker-mint">INTERACTIVE DEMO</span>
+          <h2>Try Lumen</h2>
+          <p class="section-sub">Pick a prompt and watch Lumen respond word by word.</p>
+        </div>
+
+        <div class="nb-card chat-box">
+          <div class="prompt-row" id="promptButtons" role="group" aria-label="Sample prompts"></div>
+          <div class="chat-log" id="chatLog" aria-live="polite">
+            <p class="mono-note chat-hint">Choose a prompt above to start a simulated reply.</p>
+          </div>
+          <div class="chat-footer" id="chatFooter" hidden>
+            <button class="btn btn-xs btn-secondary" id="copyChatBtn" type="button">Copy response</button>
+            <span class="mono-note" id="copyStatus"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker sticker-coral">TOOLS</span>
+          <h2>Built for everyday writing</h2>
+          <p class="section-sub">Four tools, one focused workspace.</p>
+        </div>
+
+        <div class="grid grid-4">
+          <article class="nb-card feature-card bg-yellow">
+            <span class="feature-icon" aria-hidden="true">📝</span>
+            <h3>Summarize</h3>
+            <p>Long threads and lecture scribbles boiled down to what actually matters.</p>
+          </article>
+
+          <article class="nb-card feature-card bg-coral">
+            <span class="feature-icon" aria-hidden="true">✍️</span>
+            <h3>Rewrite</h3>
+            <p>Fix tone, tighten phrasing, and keep your personality intact.</p>
+          </article>
+
+          <article class="nb-card feature-card bg-mint">
+            <span class="feature-icon" aria-hidden="true">🌐</span>
+            <h3>Translate</h3>
+            <p>Natural translations across 40+ languages that preserve meaning and warmth.</p>
+          </article>
+
+          <article class="nb-card feature-card bg-lilac">
+            <span class="feature-icon" aria-hidden="true">💡</span>
+            <h3>Brainstorm</h3>
+            <p>Get unstuck fast with fresh angles, quick outlines, and thoughtful openings.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-tinted" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker">WORKFLOW</span>
+          <h2>How it works</h2>
+          <p class="section-sub">Three simple steps, zero learning curve.</p>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="nb-card step-card">
+            <span class="step-badge">1</span>
+            <h3>Paste</h3>
+            <p>Drop in messy notes, voice-to-text rambles, or half-written drafts.</p>
+          </div>
+          <div class="nb-card step-card">
+            <span class="step-badge">2</span>
+            <h3>Choose a tone</h3>
+            <p>Pick friendly, direct, formal, or study-ready to match who you are writing to.</p>
+          </div>
+          <div class="nb-card step-card">
+            <span class="step-badge">3</span>
+            <h3>Get the result</h3>
+            <p>Review a clean version that still sounds like you, copy it, and hit send.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker sticker-coral">PRICING</span>
+          <h2>Simple pricing</h2>
+          <p class="section-sub">Start free, upgrade whenever your inbox gets busy.</p>
+        </div>
+
+        <div class="billing-row">
+          <span>Monthly</span>
+          <button class="nb-switch" id="billingSwitch" type="button" role="switch" aria-checked="false" aria-label="Toggle yearly billing"></button>
+          <span>Yearly <span class="tag tag-mint">–20%</span></span>
+        </div>
+
+        <div class="grid grid-3">
+          <article class="nb-card plan-card">
+            <h3>Free</h3>
+            <div class="price">$<span data-monthly="0" data-yearly="0">0</span><small>/mo</small></div>
+            <ul>
+              <li>20 rewrites a day</li>
+              <li>Basic tones</li>
+              <li>Community support</li>
+            </ul>
+            <a class="btn btn-secondary btn-full" href="#join">Start free</a>
+          </article>
+
+          <article class="nb-card plan-card plan-popular">
+            <span class="popular-tag">POPULAR</span>
+            <h3>Pro</h3>
+            <div class="price">$<span data-monthly="12" data-yearly="10">12</span><small>/mo</small></div>
+            <ul>
+              <li>Unlimited writing</li>
+              <li>All tones and 40+ languages</li>
+              <li>Priority speed</li>
+            </ul>
+            <a class="btn btn-primary btn-full" href="#join">Go Pro</a>
+          </article>
+
+          <article class="nb-card plan-card">
+            <h3>Team</h3>
+            <div class="price">$<span data-monthly="29" data-yearly="24">29</span><small>/user/mo</small></div>
+            <ul>
+              <li>Shared style guides</li>
+              <li>Admin controls</li>
+              <li>Dedicated support</li>
+            </ul>
+            <a class="btn btn-secondary btn-full" href="#join">Contact us</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section section-tinted" id="testimonials">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker">STORIES</span>
+          <h2>Loved by writers</h2>
+        </div>
+
+        <div class="nb-card quote-card">
+          <blockquote id="quoteText"></blockquote>
+          <p class="quote-author" id="quoteAuthor"></p>
+          <div class="quote-nav">
+            <button class="btn btn-xs btn-ghost" id="prevQuoteBtn" type="button" aria-label="Previous quote">&larr;</button>
+            <div class="quote-dots" id="quoteDots" role="tablist" aria-label="Select testimonial"></div>
+            <button class="btn btn-xs btn-ghost" id="nextQuoteBtn" type="button" aria-label="Next quote">&rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="sticker">QUESTIONS</span>
+          <h2>Quick answers</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="nb-card faq-item">
+            <summary>Is Lumen free to try?</summary>
+            <p>Yes. The Free plan needs no card and gives you 20 daily rewrites right away.</p>
+          </details>
+          <details class="nb-card faq-item">
+            <summary>Which languages are supported?</summary>
+            <p>Over 40 languages for translation and natural-sounding rewriting.</p>
+          </details>
+          <details class="nb-card faq-item">
+            <summary>Is my text private?</summary>
+            <p>Your notes are never used to train models, and you can delete drafts anytime.</p>
+          </details>
+          <details class="nb-card faq-item">
+            <summary>Can I cancel anytime?</summary>
+            <p>Yes. Cancel in one click and keep access until the end of your billing period.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Email Signup -->
+  <footer class="site-footer" id="join">
+    <div class="container">
+      <div class="nb-card signup-card">
+        <h2>Get early access</h2>
+        <p class="section-sub">Join the list for launch news and early desktop access.</p>
+        <form class="signup-form" id="signupForm" novalidate>
+          <input id="emailInput" type="email" placeholder="you@example.com" aria-label="Email address" required>
+          <button class="btn btn-primary" type="submit">Notify me</button>
+        </form>
+        <p class="signup-status" id="signupStatus" role="status" aria-live="polite"></p>
+      </div>
+      <p class="copyright">© 2026 Lumen. A fictional AI writing product for demonstration.</p>
+    </div>
+  </footer>
+
+  <script>
+/**
+ * Lumen — AI Writing Assistant (Frontend Demo)
+ * Clean, modular vanilla JS for theme toggle, hero typing, chat demo,
+ * monthly/yearly pricing switch, testimonial carousel, FAQ accordion, and signup.
+ */
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const prefersReducedMotion = () =>
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  /* Theme Toggle (Light / Dark Neo-Brutalist) */
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $('#themeToggle');
+    if (!btn) return;
+
+    const setTheme = (theme) => {
+      root.dataset.theme = theme;
+      btn.textContent = theme === 'dark' ? '☀' : '☾';
+      btn.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+      );
+      try {
+        localStorage.setItem('lumen_theme', theme);
+      } catch {
+        // Ignore private browsing storage restrictions
+      }
+    };
+
+    let saved = null;
+    try {
+      saved = localStorage.getItem('lumen_theme');
+    } catch {
+      saved = null;
+    }
+    setTheme(saved === 'dark' || saved === 'light' ? saved : 'light');
+
+    btn.addEventListener('click', () => {
+      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  /* Mobile Navigation Drawer */
+  function initMobileNav() {
+    const toggle = $('#menuToggle');
+    const drawer = $('#mobileNav');
+    if (!toggle || !drawer) return;
+
+    const setOpen = (open) => {
+      drawer.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '✕' : '☰';
+    };
+
+    toggle.addEventListener('click', () => setOpen(drawer.hidden));
+    $$('a', drawer).forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
+    });
+  }
+
+  /* Hero Live Typing Comparison */
+  function initHeroTyping() {
+    const rawEl = $('#heroRaw');
+    const cleanEl = $('#heroClean');
+    const tagEl = $('#heroNoteTag');
+    const nextBtn = $('#heroNextBtn');
+    if (!rawEl || !cleanEl) return;
+
+    const pairs = [
+      {
+        tag: 'Team Slack',
+        raw: 'mtg moved thurs 3pm, need slides done, john wants budget nums, pls confirm thx',
+        clean:
+          "Hi team — quick heads-up that Thursday's meeting moved to 3 PM. Please wrap up your slides beforehand and drop in the budget figures John asked for. Let me know once you've seen this.",
+      },
+      {
+        tag: 'Biology Notes',
+        raw: 'osmosis = water moves low to high conc thru membrane, zero energy needed, imp for cells',
+        clean:
+          "Osmosis is water moving across a semipermeable membrane toward the higher solute concentration. It doesn't require energy and helps cells keep their fluid balanced.",
+      },
+    ];
+
+    let index = 0;
+    let token = 0;
+
+    async function typeText(el, text, delay, runId) {
+      el.textContent = '';
+      el.classList.add('is-typing');
+      if (prefersReducedMotion()) {
+        el.textContent = text;
+        el.classList.remove('is-typing');
+        return true;
+      }
+      for (const char of text) {
+        if (runId !== token) return false;
+        el.textContent += char;
+        await wait(delay);
+      }
+      el.classList.remove('is-typing');
+      return runId === token;
+    }
+
+    async function runLoop(startAt) {
+      const runId = ++token;
+      let i = startAt;
+      while (runId === token) {
+        const pair = pairs[i % pairs.length];
+        if (tagEl) tagEl.textContent = pair.tag;
+        cleanEl.textContent = '';
+        cleanEl.classList.remove('is-typing');
+
+        if (!(await typeText(rawEl, pair.raw, 24, runId))) return;
+        await wait(prefersReducedMotion() ? 100 : 400);
+        if (runId !== token) return;
+
+        if (!(await typeText(cleanEl, pair.clean, 15, runId))) return;
+        await wait(3200);
+        i += 1;
+        index = i % pairs.length;
+      }
+    }
+
+    nextBtn?.addEventListener('click', () => {
+      index = (index + 1) % pairs.length;
+      runLoop(index);
+    });
+
+    runLoop(0);
+  }
+
+  /* Simulated Chat Demo (Word-by-Word + Typing Dots + Copy) */
+  function initChatDemo() {
+    const promptsEl = $('#promptButtons');
+    const logEl = $('#chatLog');
+    const footerEl = $('#chatFooter');
+    const copyBtn = $('#copyChatBtn');
+    const copyStatus = $('#copyStatus');
+    if (!promptsEl || !logEl) return;
+
+    const replies = {
+      'Summarize meeting notes':
+        'Summary: The team agreed to launch the beta on March 4. Design will finish onboarding by Friday, engineering will fix the two sync bugs, and marketing will prepare the announcement. Next check-in is Monday.',
+      'Write a polite follow-up':
+        "Hey Sam — hope your week is going well. I'm following up on my earlier note about the project timeline. Whenever you have a moment, could you share a quick update? Happy to jump on a call if that's easier.",
+      'Explain photosynthesis simply':
+        'Plants make food from sunlight. Leaves absorb light, take in carbon dioxide and water, and turn them into sugar for energy — releasing the oxygen we breathe.',
+      'Translate to Spanish':
+        '“Thank you for your help. I’ll send the report tomorrow morning.” → «Gracias por tu ayuda. Te enviaré el informe mañana por la mañana.»',
+    };
+
+    let streamToken = 0;
+    let latestReply = '';
+
+    async function playPrompt(prompt, activeBtn) {
+      const runId = ++streamToken;
+      latestReply = '';
+      if (footerEl) footerEl.hidden = true;
+      if (copyStatus) copyStatus.textContent = '';
+
+      $$('button', promptsEl).forEach((b) => b.classList.toggle('is-active', b === activeBtn));
+      logEl.replaceChildren();
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'chat-bubble is-user';
+      userMsg.textContent = prompt;
+
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'chat-bubble is-assistant';
+      const dots = document.createElement('span');
+      dots.className = 'typing-dots';
+      dots.setAttribute('aria-label', 'Lumen is typing');
+      dots.innerHTML = '<span></span><span></span><span></span>';
+      aiMsg.appendChild(dots);
+
+      logEl.append(userMsg, aiMsg);
+
+      if (!prefersReducedMotion()) {
+        await wait(850);
+        if (runId !== streamToken) return;
+      }
+
+      const fullText = replies[prompt];
+      latestReply = fullText;
+
+      if (prefersReducedMotion()) {
+        aiMsg.textContent = fullText;
+      } else {
+        aiMsg.textContent = '';
+        for (const word of fullText.split(' ')) {
+          if (runId !== streamToken) return;
+          aiMsg.textContent += (aiMsg.textContent ? ' ' : '') + word;
+          await wait(38);
+        }
+      }
+
+      if (footerEl) footerEl.hidden = false;
+    }
+
+    Object.keys(replies).forEach((prompt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = prompt;
+      btn.addEventListener('click', () => playPrompt(prompt, btn));
+      promptsEl.appendChild(btn);
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!latestReply) return;
+      try {
+        await navigator.clipboard.writeText(latestReply);
+        if (copyStatus) copyStatus.textContent = 'Copied ✓';
+      } catch {
+        if (copyStatus) copyStatus.textContent = 'Select text to copy';
+      }
+    });
+  }
+
+  /* Monthly / Yearly Pricing Switch */
+  function initPricingToggle() {
+    const toggle = $('#billingSwitch');
+    if (!toggle) return;
+
+    toggle.addEventListener('click', () => {
+      const yearly = toggle.classList.toggle('is-yearly');
+      toggle.setAttribute('aria-checked', String(yearly));
+      $$('[data-monthly]').forEach((el) => {
+        el.textContent = yearly ? el.dataset.yearly : el.dataset.monthly;
+      });
+    });
+  }
+
+  /* Testimonial Quote Carousel */
+  function initTestimonials() {
+    const textEl = $('#quoteText');
+    const authorEl = $('#quoteAuthor');
+    const dotsEl = $('#quoteDots');
+    const prevBtn = $('#prevQuoteBtn');
+    const nextBtn = $('#nextQuoteBtn');
+    if (!textEl || !authorEl || !dotsEl) return;
+
+    const quotes = [
+      ['Lumen cut my morning email time in half. It still sounds like me, just clearer.', 'Priya, Product Manager'],
+      ['My biology study notes finally make sense before exams. Zero filler.', 'Arjun, Engineering Student'],
+      ['The tone options are spot-on. Our small team writes consistently without sounding robotic.', 'Maria, Marketing Lead'],
+    ];
+
+    let current = 0;
+    let timer = null;
+
+    const showQuote = (idx) => {
+      current = (idx + quotes.length) % quotes.length;
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = `“${quotes[current][0]}”`;
+        authorEl.textContent = quotes[current][1];
+        textEl.style.opacity = '1';
+        $$('button', dotsEl).forEach((d, i) => d.classList.toggle('is-active', i === current));
+      }, 180);
+    };
+
+    const restartTimer = () => {
+      clearInterval(timer);
+      timer = setInterval(() => showQuote(current + 1), 5000);
+    };
+
+    quotes.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Quote ${idx + 1}`);
+      dot.addEventListener('click', () => {
+        showQuote(idx);
+        restartTimer();
+      });
+      dotsEl.appendChild(dot);
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      showQuote(current - 1);
+      restartTimer();
+    });
+    nextBtn?.addEventListener('click', () => {
+      showQuote(current + 1);
+      restartTimer();
+    });
+
+    showQuote(0);
+    restartTimer();
+  }
+
+  /* Single-Open FAQ Accordion */
+  function initFaq() {
+    const items = $$('.faq-item');
+    items.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) return;
+        items.forEach((other) => {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+  }
+
+  /* Footer Early Access Form (UI-only) */
+  function initSignupForm() {
+    const form = $('#signupForm');
+    const input = $('#emailInput');
+    const status = $('#signupStatus');
+    if (!form || !input || !status) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = input.value.trim();
+      if (/^\S+@\S+\.\S+$/.test(email)) {
+        status.textContent = "You're on the list! Check your inbox soon.";
+        status.className = 'signup-status is-ok';
+        input.value = '';
+      } else {
+        status.textContent = 'Please enter a valid email address.';
+        status.className = 'signup-status is-err';
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initMobileNav();
+    initHeroTyping();
+    initChatDemo();
+    initPricingToggle();
+    initTestimonials();
+    initFaq();
+    initSignupForm();
+  });
+})();
+  </script>
+</body>
+</html>
